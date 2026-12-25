@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeMind · Walk-forward validation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#122746;background:#eff4f8;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}header{background:#112845;color:white}main,.bar{width:min(1160px,94%);margin:auto}.bar,.line,nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.bar,.line{justify-content:space-between}.bar{padding:20px 0}.bar b{font-size:19px}.bar b span{color:#73decd}section,details{margin:18px 0;padding:clamp(15px,2.3vw,30px);background:white;border-radius:16px;border:1px solid #d8e2ec}h1{font-size:clamp(28px,3vw,42px);line-height:1.16;letter-spacing:-.028em;margin:30px 0 12px}h2{margin:0;font-size:21px}h3{margin:20px 0 6px}p{max-width:95ch;margin:9px 0 15px}small,.muted{color:#4c6078;font-size:14px}label{font-weight:600;font-size:14px}select,button{background:white;color:#12365f;font:inherit;font-weight:600;border:1px solid #b1c4d9;border-radius:8px;padding:8px;cursor:pointer}select{margin-left:6px}button{padding:4px 7px;border:0;color:#1854ae;background:transparent}button:hover,button:focus,button[aria-pressed=true]{background:#dbeafe}nav{margin:24px 0 15px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid div{background:#162f52;color:#f7fbff;padding:17px 22px;border-radius:13px}.grid div:first-child{background:#08685f}.grid b{display:block;font-size:29px;margin-top:2px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}td,th{border-bottom:1px solid #e4ebf3;padding:10px 11px}th{font-size:13px;color:#405776;background:#f1f6fb}td:first-child,th:first-child{text-align:left}tr.chosen{background:#eff8f7}td.strong{font-weight:700;color:#075b55}.call{background:#e9f5f3;padding:13px 17px;border-radius:8px;margin-top:14px}input{width:100%;accent-color:#096c61}summary{cursor:pointer;font-weight:700;font-size:18px}.negative{color:#a02b36}svg{display:block;width:100%;min-width:590px}#amount{font-weight:600}a{color:#124ca3}footer{margin-bottom:40px}#legend span{white-space:nowrap;font-weight:600;margin-right:17px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.grid div{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}.grid b{font-size:22px}label{display:block}nav{gap:9px}.bar{gap:2px}table{font-size:14px}select{max-width:220px}}
+#legend{display:flex;flex-wrap:wrap;row-gap:6px}
+</style>
+<header><div class="bar"><b>TradeMind <span>Kelly</span></b><span>30 NSE stocks · 327 runs · Historical validation</span></div></header>
+<main>
+<h1>Did adaptive Kelly improve returns?</h1>
+<p>Each portfolio started with ₹10 lakh. The entry rules and opportunities stayed the same. Only the position sizes changed. Returns include estimated trading costs and exclude dividends and interest.</p>
+<nav><label>Evaluation <select id="window"><option value="test">2020–2025</option><option value="recent">2026 through 17 Dec</option></select></label>
+<label>Slippage per side <select id="cost"><option value="5">5 bps · base case</option><option value="0">0 bps</option><option value="10">10 bps</option></select></label>
+<label>Strategy <select id="strategy"></select></label></nav>
+<div id="cards" class="grid"></div>
+<section><h2>Cumulative return after costs</h2><p class="muted">Choose a rule to see its daily performance and yearly decisions. Fixed Half uses the previous signal model. Adaptive Half keeps a constant fraction. Walk-forward chooses the fraction annually.</p>
+<div class="scroll" id="returns"></div><div class="call" id="insight"></div></section>
+<section><div class="line"><h2 id="detail"></h2><b id="date"></b></div><p id="rule"></p>
+<div id="chart"><div id="legend"></div><div class="scroll" id="plot"></div><input type="range" id="time" aria-label="Inspect a trading session" min="0"><div class="muted">Move the slider to compare closing balances on the same day.</div></div>
+<h3>Account results</h3><div class="scroll" id="metrics"></div>
+<h3>How the fraction was chosen</h3>
+<p>The highest net Sharpe ratio over the three preceding calendar years wins. A dash means the ratio was undefined. If no fraction has a score, new allocations stay in cash. The multiplier adjusts the equal-weight control’s 10% position budget.</p><div id="annual" class="scroll"></div></section>
+<section><h2>Did the risk levels actually match?</h2>
+<p>The control uses past volatility to size equal positions. Actual risk can drift. The last two columns put ordinary equal weighting and walk-forward Kelly on the same realized volatility by scaling down the riskier portfolio’s arithmetic return rate.</p>
+<div id="risk" class="scroll"></div><p class="muted">Volatility is the standard deviation of daily net returns multiplied by √252. The scaled rates are annualized diagnostics based on observed results. They never influence orders or account balances.</p></section>
+<section id="uncertainty"><h2>How reliable was the difference?</h2><p>Walk-forward Kelly minus equal weight during 2020–2025 at 5 bps per side. Each approximate 95% interval includes zero. These results leave uncertainty about the true size and direction of the difference.</p><div id="pairs" class="scroll"></div>
+<small>Annualized mean difference in daily log returns, in percentage points. Newey–West standard errors use 20 lags. No multiple-testing correction.</small></section>
+<details><summary>Rules, costs and data checks</summary><div id="checks"></div>
+<h3>Selection and trading</h3><p>We started with the <a href="https://nsearchives.nseindia.com/content/indices/indices_dataJun2013.zip">June 2013 CNX 200 archive</a>, retained names that passed the 2014–2019 training checks and ranked by July–December 2013 median close times volume. This can favor survivors. These 30 stocks form a fixed basket with interruptions for corporate events. Historical Nifty 200 membership remains incomplete.</p><p id="names"></p>
+<p>Signals at close, whole shares at the next recorded close, ten sessions per position, ten slots and a 20% cap. No borrowing. A skipped opportunity reserves its slot to keep the comparison consistent. Splits and bonuses adjust units. Six public notices trigger exits before material events. Account balances reset between 2014–2019, 2020–2025 and 2026. The earlier net trade history carries forward. These historical periods have been studied before.</p>
+<h3>Adaptive estimates</h3><p>Use net results from closed equal-weight reference trades through each signal date. Wait for 20 exits on five dates. Give the stock’s own results weight n/(n+20), with n completed trades, and use other stocks with the same signal for the balance. Use only local history if there are no peers. Blend long-run and latest 252-session trade distributions equally when the recent window also qualifies. Otherwise retain long-run estimates.</p>
+<p>Reduce estimated means by half. Use 252 daily observations for correlations and an approximation to expected log growth. Ignore nonpositive edges. Multiply new target weights by the selected fraction and by the smaller of one and the ratio of 252-session to 63-session stock volatility. Open positions keep their original shares. The risk-targeted control uses the selected candidate’s prior volatility divided by ordinary equal-weight volatility, capped at twice the original budget.</p>
+<h3>Cost assumptions</h3><p>Fixed <a href="https://zerodha.com/charges/">delivery fee schedule</a> for all years. Zero brokerage, STT 0.1% on both sides, purchase stamp duty 0.015%, exchange, SEBI and IPFT charges with GST, plus ₹15.34 for each sale and the selected slippage. These are modelled fills at historical closes. Actual execution and historical fee schedules may differ.</p></details>
+<footer class="muted">TradeMind · Previously examined historical periods. Results do not forecast future performance.</footer></main>
+<script>
+const d=__DATA__,el=id=>document.getElementById(id),names={Pullback:'RSI pullback',Breakout:'20-day breakout',Trend:'SMA crossover',MACD:'MACD crossover',Reversion:'Bollinger reversion'};
+const methods={equal:'Equal weight',reduced:'Fixed 5%',quarter:'Fixed quarter',half:'Fixed half',full:'Fixed full',adaptive25:'Adaptive quarter',adaptive50:'Adaptive half',adaptive100:'Adaptive full',walk:'Walk-forward Kelly',matched:'Risk-targeted equal',passive:'Buy and hold'};
+const fmt=x=>x==null?'—':x.toFixed(2),pct=x=>x==null?'—':(Math.abs(x)<.00005&&x!==0?(x<0?'−':'')+'<0.01%':fmt(x*100)+'%'),money=x=>'₹'+Math.round(x).toLocaleString('en-IN');
+function table(id,head,rows,strong=-1){
+ el(id).innerHTML='<table><thead><tr>'+head.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r[0]===methods.walk?'chosen':'')+'">'+r.map((v,i)=>'<td class="'+(i===strong?'strong':String(v).startsWith('-')?'negative':'')+'">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+el('strategy').innerHTML=Object.entries(names).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+el('strategy').value='MACD';el('names').textContent=d.keys.join(' · ');
+el('checks').innerHTML=d.checks.map(s=>'<p>'+s+'</p>').join('');
+table('pairs',['Strategy','Final balance difference','Years ahead','Annual log gap','95% interval'],d.pairs.map(r=>[names[r.strategy],money(+r.rupees),r.years_ahead+' of 6',fmt(+r.annual_log_gap_pp)+' pp',fmt(+r.lower95_pp)+' to '+fmt(+r.upper95_pp)+' pp']));
+function render(){
+ const period=el('window').value,key=el('strategy').value;
+ if(period==='recent')el('cost').value='5';
+ el('cost').disabled=period==='recent';
+ const slip=+el('cost').value,scope=x=>x.window===period&&x.slip===slip,rows=d.comparisons.filter(scope),r=rows.find(x=>x.strategy===key);
+ el('uncertainty').hidden=period!=='test'||slip!==5;
+ const hits=f=>rows.filter(f).length+' / '+rows.length;
+ el('cards').innerHTML=[['Kelly beat equal weight',hits(x=>x.walk>x.equal)],['Kelly beat risk-targeted equal',hits(x=>x.walk>x.matched)],['Kelly had a smaller drawdown¹',hits(x=>x.walkDraw>x.equalDraw)]].map(([a,b])=>'<div>'+a+'<b>'+b+'</b></div>').join('');
+ table('returns',['Strategy','Equal weight','Fixed Half','Adaptive Half','Walk-forward','Risk-targeted equal'],rows.map(x=>['<button aria-pressed="'+(x.strategy===key)+'" data-key="'+x.strategy+'">'+names[x.strategy]+'</button>',...[x.equal,x.half,x.adaptive50,x.walk,x.matched].map(pct)]),4);
+ document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{el('strategy').value=b.dataset.key;render()});
+ el('insight').textContent=names[key]+' ended at '+money(r.walkFinal)+' with walk-forward Kelly, '+money(r.equalFinal)+' with ordinary equal weighting and '+money(r.matchedFinal)+' with risk-targeted equal weighting. ¹ Drawdowns are compared with ordinary equal weighting.';
+ el('detail').textContent=names[key];el('rule').textContent=d.protocol.strategies.find(x=>x[0]===key)[1]+'.';
+ const entries=d.totals.filter(x=>scope(x)&&(x.strategy===key||x.policy==='passive'));
+ table('metrics',['Method','Return','Final equity','Drawdown','Volatility','Sharpe','Invested avg.','Trades','Costs'],entries.map(x=>[methods[x.policy],pct(x.return),money(x.final),pct(x.drawdown),pct(x.vol),fmt(x.sharpe),pct(x.exposure),x.trades,money(x.costs)]));
+ table('annual',['Year','Training sessions','Quarter','Half','Full','Selected','Equal multiplier'],d.training.filter(x=>scope(x)&&x.strategy===key).map(x=>[x.year,x.first+' – '+x.last,fmt(x.adaptive25),fmt(x.adaptive50),fmt(x.adaptive100),pct(x.fraction),fmt(x.multiplier)+'×']),5);
+ table('risk',['Strategy','Kelly vol.','Control vol.','Equal vol.','Common vol.','Kelly rate','Equal rate'],rows.map(x=>[names[x.strategy],...[x.walkVol,x.matchedVol,x.equalVol,x.target,x.kellyAnnual,x.equalAnnual].map(pct)]));
+ el('chart').hidden=slip!==5;el('date').textContent=slip!==5?'Daily chart available at 5 bps':'';
+ if(slip!==5)return;
+ const dates=d.dates[period],series=['equal','walk','matched'],colors=['#2855be','#057567','#ac5316'],paths=series.map(k=>d.daily[key][k][period]);
+ const all=paths.flat(),min=Math.min(...all),top=Math.max(...all),x=i=>74+910*i/(dates.length-1),y=v=>217-193*(v-min)/(top-min||1);
+ let svg='<svg viewBox="0 0 1000 250" role="img" aria-label="Daily closing account equity in lakhs">';
+ for(let i=0;i<=4;i++){const z=min+i/4*(top-min);svg+='<path stroke="#d9e3ee" d="M74 '+y(z)+'H984"/><text font-size="13" fill="#405776" x="3" y="'+(y(z)+4)+'">'+(z/1e5).toFixed(2)+' L</text>'}
+ for(let i=0;i<=4;i++){let j=Math.round((dates.length-1)*i/4);svg+='<text x="'+(x(j)-36)+'" y="241" fill="#405776" font-size="13">'+dates[j].slice(0,7)+'</text>'}
+ paths.forEach((a,j)=>svg+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="2.1" points="'+a.map((v,i)=>x(i).toFixed(2)+','+y(v).toFixed(2)).join(' ')+'"/>');
+ el('plot').innerHTML=svg+'<line id="marker" y1="14" y2="217" stroke="#687683" stroke-dasharray="4 4"/></svg>';
+ const slider=el('time');slider.max=dates.length-1;slider.value=slider.max;
+ slider.oninput=()=>{let i=+slider.value;el('date').textContent=dates[i];for(const a of ['x1','x2'])el('marker').setAttribute(a,x(i));el('legend').innerHTML=series.map((k,j)=>'<span style="color:'+colors[j]+'">'+methods[k]+' '+money(paths[j][i])+'</span>').join('')};slider.oninput()
+}
+for(const id of ['window','strategy','cost'])el(id).onchange=render;
+render();
+</script></html>

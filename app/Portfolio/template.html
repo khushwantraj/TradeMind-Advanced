@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeMind · Investment research</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;color:#122746;background:#eff4f8;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}header{background:#112845;color:white}main,.bar{width:min(1160px,94%);margin:auto}.bar,.line,nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.bar,.line{justify-content:space-between}.bar{padding:20px 0}.bar b{font-size:19px}.bar b span{color:#73decd}section,details{margin:18px 0;padding:clamp(15px,2.3vw,30px);background:white;border-radius:16px;border:1px solid #d8e2ec}h1{font-size:clamp(28px,3vw,42px);line-height:1.16;letter-spacing:-.028em;margin:30px 0 12px}h2{margin:0;font-size:21px}h3{margin:20px 0 6px}p{max-width:95ch;margin:9px 0 15px}small,.muted{color:#4c6078;font-size:14px}label{font-weight:600;font-size:14px}select,button{background:white;color:#12365f;font:inherit;font-weight:600;border:1px solid #b1c4d9;border-radius:8px;padding:8px;cursor:pointer}select{margin-left:6px}button{padding:4px 7px;border:0;color:#1854ae;background:transparent}button:hover,button:focus,button[aria-pressed=true]{background:#dbeafe}nav{margin:24px 0 15px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid div{background:#162f52;color:#f7fbff;padding:17px 22px;border-radius:13px}.grid div:first-child{background:#08685f}.grid b{display:block;font-size:29px;margin-top:2px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}td,th{border-bottom:1px solid #e4ebf3;padding:10px 11px}th{font-size:13px;color:#405776;background:#f1f6fb}td:first-child,th:first-child{text-align:left}tr.chosen{background:#eff8f7}td.strong{font-weight:700;color:#075b55}.call{background:#e9f5f3;padding:13px 17px;border-radius:8px;margin-top:14px}input{width:100%;accent-color:#096c61}summary{cursor:pointer;font-weight:700;font-size:18px}.negative{color:#a02b36}svg{display:block;width:100%;min-width:590px}#amount{font-weight:600}a{color:#124ca3}footer{margin-bottom:40px}#legend span{white-space:nowrap;font-weight:600;margin-right:17px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.grid div{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}.grid b{font-size:22px}label{display:block}nav{gap:9px}.bar{gap:2px}table{font-size:14px}select{max-width:220px}}
+#legend{display:flex;flex-wrap:wrap;row-gap:6px}
+
+#legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px}#chart svg{min-width:540px}
+</style>
+<header><div class="bar"><b>TradeMind <span>Kelly</span></b><span>Investment research · NSE · ₹10 lakh starting capital</span></div></header>
+<main><h1>Did stock selection beat the market?</h1>
+<p>Compare monthly investing rules with both total-return indices and with the same stocks held passively. Switch periods to see whether the result persisted.</p>
+<nav><label>Period<select id="period"><option value="test">2020–2025</option><option value="recent">2026 through 17 Dec</option></select></label>
+<label>Slippage each way<select id="slip"><option value="5">5 bps</option><option value="0">0 bps</option><option value="10">10 bps</option></select></label>
+<label>Rule<select id="rule"></select></label></nav>
+<div class="grid" id="cards"></div>
+<section><h2 id="title"></h2><p id="detail"></p><div id="legend"></div><div id="chart" class="scroll"></div><input aria-label="Trading day" type="range" id="day" min="0"><div id="date"></div><div id="account" class="scroll"></div><div class="call" id="call"></div></section>
+<section><h2>All investing rules</h2><p>Select a row to inspect the rule. Cumulative returns include costs and gross dividends earned. Gaps are percentage points versus Nifty 200 TRI.</p><div id="compare" class="scroll"></div>
+<p class="muted">The core rebalances all eligible basket stocks monthly. Matched momentum uses the same smaller set of companies as the four-factor strategy. A dash means the method was not tested.</p></section>
+<section><h2>How to interpret these results</h2>
+<p>Momentum ranks split-adjusted price changes over 63, 126 or 252 sessions. The blend averages percentile ranks. The four-factor rule gives equal importance to blended momentum, low volatility, earnings yield and profitability. Profitability uses annual EPS divided by estimated book value per share.</p>
+<p>Monthly orders use the previous close. Equal weighting divides the active allocation among the top ten. Kelly uses the same names with 252 sessions of returns and covariances, 50% mean shrinkage, a 20% stock limit in the active sleeve and no borrowing. Cash earns nothing. The 70/30 rules combine the basket core with one satellite before trading.</p>
+<p>Trading costs use one <a href="https://zerodha.com/charges/">delivery schedule</a> for all years. Dividends are recorded on ex-dates and held separately without reinvestment. TRI assumes reinvestment. The fixed 30-stock basket was screened through 2019 and can favor survivors. These windows were examined before. Selecting the best row now cannot prove a future advantage.</p><p id="review" class="call"></p></section>
+<section><h2>Earlier five-strategy trading study</h2><p>These are separate short-term portfolios. They exclude dividends. Portfolio Kelly distributes budgets across five strategies. Regime Kelly also considers the trend and volatility of Nifty 200 TRI. Stock Kelly uses walk-forward sizing within each strategy.</p>
+<div class="scroll" id="old"></div><p id="availability"></p>
+<h3>Regime-aware strategy budgets</h3><div class="scroll" id="allocation"></div><p id="budgetDate"></p>
+<p class="muted">High volatility overrides the trend when 21-day volatility exceeds 1.5 times 252-day volatility. An uptrend requires the index above a rising 200-day average, a downtrend the reverse. Other dates are sideways. A budget is the maximum available for new signals. Actual exposure can differ.</p></section>
+<details><summary>Source and audit checks</summary><div id="checks"></div><a href="https://www.niftyindices.com/reports/historical-data">Official index data</a> · <a href="https://www.nseindia.in/companies-listing/corporate-filings-financial-results">Annual filings</a> · <a href="https://www.nseindia.in/companies-listing/corporate-integrated-filing">Integrated filings</a></details>
+<footer>Historical research only · Recorded exchange prices and modelled transactions</footer></main>
+<script>
+const d=__DATA__;
+const $=k=>document.getElementById(k),pct=v=>v==null?'—':(100*v).toFixed(2)+'%',gap=v=>v==null?'—':(100*v).toFixed(2)+' pp',money=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+const names={Static:'Buy and hold',Core:'Monthly core','3M':'3-month momentum','6M':'6-month momentum','12M':'12-month momentum',Blend:'Blended momentum',Matched:'Matched momentum',Factors:'Four factors','70+Blend':'70/30 · Momentum','70+Factors':'70/30 · Four factors'};
+$('rule').innerHTML=Object.entries(names).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+$('rule').value='6M';$('review').textContent=d.review;$('checks').innerHTML=d.checks.map(x=>'<p>'+x+'</p>').join('');
+function table(id,head,rows){
+ $(id).innerHTML='<table><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td class="'+(String(v).startsWith('-')?'negative':'')+'">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function draw(){
+ const win=$('period').value,slip=+$('slip').value,rule=$('rule').value,rs=d.tests.filter(x=>x.window===win&&x.slip===slip),pick=k=>rs.filter(x=>x.rule===k),a=pick(rule),r=a[0];
+ $('cards').innerHTML=[[names[rule]+' · Equal',r.net],['Nifty 50 TRI',r.tri50],['Nifty 200 TRI',r.tri200]].map(([n,v])=>'<div>'+n+'<b>'+pct(v)+'</b></div>').join('');
+ $('title').textContent=names[rule];$('detail').textContent=r.first+' to '+r.last+' · '+(slip===5?'Use the slider to inspect daily balances and strategy budgets.':'Daily chart available at 5 bps. All tables use the selected cost setting unless marked.');
+ table('account',['Sizing','Final balance','Net return','Drawdown','Invested avg.','Charges + slip','Dividends','Orders'],a.map(x=>[x.sizing,money(x.final),pct(x.net),pct(x.drawdown),pct(x.exposure),money(x.costs),money(x.dividends),x.orders]));
+ $('call').textContent='Equal weighting finished '+gap(r.gap200)+' relative to Nifty 200 TRI and '+gap(r.net-pick('Core')[0].net)+' relative to the monthly core.'+(a[1]?' Kelly changed the ending balance by '+money(a[1].final-r.final)+'.':'');
+ table('compare',['Stock selection','Equal','Gap','Kelly','Gap','Equal drawdown','Kelly drawdown'],Object.entries(names).map(([k,v])=>{const [x,y]=pick(k);return ['<button data-rule="'+k+'" aria-pressed="'+(rule===k)+'">'+v+'</button>',pct(x.net),gap(x.gap200),pct(y?.net),gap(y?.gap200),pct(x.drawdown),pct(y?.drawdown)]}));
+ document.querySelectorAll('button[data-rule]').forEach(b=>b.onclick=()=>{$('rule').value=b.dataset.rule;draw()});
+ const cost=win==='recent'?5:slip;
+ $('availability').textContent=cost===slip?'':'The earlier 2026 trading study is available only at 5 bps.';
+ table('old',['Budgets','Stocks','Net','Final balance','Drawdown','Invested avg.','vs 200 TRI'],d.accounts.filter(x=>x.window===win&&x.slip===cost).map(x=>[{equal:'Equal',pooled:'Portfolio Kelly',regime:'Regime Kelly'}[x.method],x.stock==='fixed'?'Fixed':'Stock Kelly',pct(x.net),money(x.final),pct(x.drawdown),pct(x.exposure),gap(x.net-r.tri200)]));
+ const dates=Object.keys(d.growth[win+rule+'Equal']),slider=$('day'),bud=d.budgets[win+cost+'-regime'];
+ slider.max=dates.length-1;slider.value=slider.max;
+ const series=a.map(x=>[x.sizing,dates.map(t=>d.growth[win+rule+x.sizing][t])]);
+ for(let j=0;j<2;j++)series.push(['Nifty '+[50,200][j]+' TRI',dates.map(t=>1e6*d.context[t][j]/d.context[dates[0]][j])]);
+ const flat=series.flatMap(s=>s[1]),min=Math.min(...flat),max=Math.max(...flat),X=i=>80+895*i/(dates.length-1),Y=v=>235-215*(v-min)/(max-min),colors=['#12675d','#3547b7','#a45410','#804ca2'];
+ $('chart').hidden=$('legend').hidden=slip!==5;
+ let svg='<svg viewBox="0 0 985 268" role="img" aria-label="Growth in lakh rupees">';
+ for(let i=0;i<5;i++){const v=min+(max-min)*i/4,j=Math.round((dates.length-1)*i/4);svg+='<path stroke="#dae4ed" d="M80 '+Y(v)+'H975"/><text x="0" y="'+(Y(v)+5)+'">'+(v/1e5).toFixed(1)+' L</text><text x="'+(X(j)-54)+'" y="259">'+dates[j].slice(0,7)+'</text>'}
+ series.forEach(([name,vs],j)=>svg+='<polyline points="'+vs.map((v,i)=>X(i).toFixed(2)+','+Y(v).toFixed(2)).join(' ')+'" stroke="'+colors[j]+'" stroke-width="2" fill="none"/>');
+ $('chart').innerHTML=svg+'<line id="mark" y1="18" y2="235" stroke="#587088" stroke-dasharray="4 3"/></svg>';
+ slider.oninput=()=>{const i=+slider.value,t=dates[i];$('date').textContent=t+' · '+d.context[t][2];$('budgetDate').textContent='At '+t+' · '+d.context[t][2]+' · '+cost+' bps';
+ $('legend').innerHTML=series.map(([name,v],j)=>'<span style="color:'+colors[j]+'">'+name+' '+money(v[i])+'</span>').join('');
+ for(const x of ['x1','x2'])$('mark').setAttribute(x,X(i));
+ table('allocation',['Pullback','Breakout','Trend','MACD','Reversion','Unassigned'],[[...bud[t],Math.max(0,1-bud[t].reduce((x,y)=>x+y,0))].map(pct)])};slider.oninput()
+}
+for(const id of ['period','slip','rule'])$(id).onchange=draw;draw()
+</script></html>

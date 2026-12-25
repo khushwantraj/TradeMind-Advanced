@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TradeMind Kelly · Strategy lab</title><style>__CSS__</style></head><body>
+<header><div class="nav"><div class="brand"><svg viewBox="0 0 45 32" width="39" aria-hidden="true"><path fill="#4327ef" d="M0 30 17 7l8 7L35 1h10L26 26l-8-7-8 11Z"/></svg>TradeMind <span>Kelly</span></div>
+<nav><button id="lab" class="active">Strategy lab</button><button id="saved">Run history</button><a href="records/TradeMind.html" target="_blank" rel="noopener">Data &amp; verification ↗</a></nav><button id="ask" class="outline"><i data-i="spark"></i>Ask Inder</button></div></header>
+<main><div class="hero"><div><h1>Strategy lab</h1><p><a href="Portfolio/Results/TradeMind-portfolio.html" target="_blank" rel="noopener">Investing results &amp; TRI benchmarks ↗</a></p></div><button id="run" class="primary"><i data-i="play"></i>Run backtest</button></div>
+<div id="warn" role="alert" hidden></div>
+<div class="layout">
+<section class="panel pad" id="modelGuide"><h2>Compare portfolios</h2><p>Every row starts with ₹10 lakh. Use the same basket and slippage to compare stock selection, allocation and sizing.</p><h3>Strategy signals</h3><p><b>Four factors</b> rank stocks by momentum, low volatility, earnings yield and profitability.</p><p><b>Breadth</b> measures how many basket stocks are above their 200-day averages. <b>Regime</b> compares Nifty 200 TRI with its own average.</p><p><b>Automatic selector</b> checks volatility first, then uses breadth or index trend. Expand monthly decisions to see each choice.</p><button class="outline" id="askThree">Compare three strategies</button><p><b>Standalone</b> · Use one strategy, either blended momentum or four factors.</p><p><b>Fixed 50/50</b> · Split the budget equally between them each month.</p><p><b>Dynamic split</b> · Give two thirds to the stronger strategy over the last 126 sessions.</p><p>The 70/30 rows reserve 70% for monthly equal weighting. Kelly only sizes the remaining 30%.</p><h3>Ask Inder</h3><button class="outline" id="askModels">Compare all models</button> <button class="outline" id="askDynamic">Show dynamic drawdowns</button><p>Select Overview to return to the custom stock builder.</p></section>
+<section class="panel settings"><h2><i data-i="sliders"></i>Strategy settings</h2>
+<div class="ctrl"><label for="preset">Preset</label><select id="preset"><option value="custom">Custom strategy</option><option value="dip">RSI pullback in uptrend</option><option value="cross">Moving average crossover</option><option value="break">Closing price breakout</option><option value="bands">Bollinger mean reversion</option><option value="momentum">MACD momentum</option></select></div>
+<div class="ctrl">Stocks (NSE)<div id="stocks" class="chips"></div></div>
+<div class="pair"><label>Start date<input type="date" id="start" min="2013-01-01" value="2020-01-01"></label><label>End date<input type="date" id="end" value="2024-12-31"></label></div>
+<label>Capital (₹)<input id="capital" value="10,00,000" inputmode="numeric"></label>
+<div id="rules"></div><button class="add" id="more"><i data-i="plus"></i>Add condition</button>
+<label id="logic" hidden>Entry logic<select id="join"><option value="all">All rules (AND)</option><option value="any">Any rule (OR)</option></select></label>
+<div class="pair separate"><label>Hold (sessions)<input id="hold" type="number" min="1" value="10"></label><label>Max positions<input id="limit" type="number" min="1" value="5"></label></div>
+<label>Kelly estimates<select id="estimator"><option value="signal">Completed strategy trades</option><option value="legacy">Stock returns · original model</option></select></label>
+<label>Position sizing<select id="policy"><option value="equal">Equal weight</option><option value="quarter">Quarter Kelly</option><option value="half" selected>Half Kelly</option><option value="full">Full Kelly</option></select></label>
+<details id="risk"><summary>Exits, costs &amp; Kelly settings</summary>
+<div class="pair"><label>Stop loss (%)<input id="stop" type="number" min="0" value="0"></label><label>Profit target (%)<input id="target" type="number" min="0" value="0"></label></div>
+<label>Trailing stop from highest close (%)<input type="number" id="trailing" min="0" max="100" value="0"></label><div id="exit"></div><button class="add" id="exitMore">＋ Add exit rule</button><p>Any exit rule can trigger a sale. Stops and targets use closes. Zero turns them off.</p>
+<div class="pair"><label>Fees (bps / side)<input id="fee" type="number" min="0" value="0"></label><label>Slippage (bps)<input id="slip" type="number" min="0" value="0"></label></div>
+<div class="pair"><label>Stock cap (%)<input id="cap" type="number" min="1" value="100"></label><label>Mean shrink (%)<input id="uncertainty" type="number" min="0" value="50"></label></div><p>Costs are your assumptions. 1 basis point is 0.01%. Shrinkage reduces the estimated daily mean toward zero.</p></details>
+<div class="foot">Long only · next recorded close · price returns<br>Only named stocks. <button class="text" id="methods">How it works</button></div>
+</section>
+<div class="workspace">
+<section class="panel output"><div class="tabs" id="tabs"></div><div id="stale" hidden>Settings changed. Run again to refresh these results.</div><div id="result"></div></section>
+<section id="assistant" class="panel"><div id="chatbody" hidden><div class="split"><small id="status"></small><button class="text" id="clear">New conversation</button></div><div id="messages" role="log"></div><div id="draftActions" hidden></div><div id="ideas" class="chips"></div></div><form id="chat"><h2><i data-i="spark"></i>Inder</h2><input id="prompt" autocomplete="off" aria-label="Message Inder" placeholder="Ask Inder about your strategy or describe one to test…" maxlength="1600" required><button class="primary" aria-label="Send message" id="send"><i data-i="send"></i></button></form></section>
+<div id="further"></div>
+</div></div></main>
+<dialog id="modal"><div class="split"><h2 id="heading"></h2><button id="close" aria-label="Close">✕</button></div><div id="content"></div></dialog>
+<script type="application/json" id="market">__MARKET__</script><script type="application/json" id="ca">__ACTIONS__</script>
+<script type="application/json" id="context">__CONTEXT__</script>
+<script type="application/json" id="monthlyData">__MONTHLY__</script><script type="application/json" id="wideData">__WIDE__</script><script type="application/json" id="exitData">__EXITDATA__</script><script>__CODE__</script><script type="application/json" id="frozenStudy">__FROZEN__</script></body></html>

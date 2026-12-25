@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TradeMind · Inder walkthrough</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 18px;max-width:1040px;background:#edf3fb;color:#101738;font:16px/1.5 "Segoe UI",Arial,sans-serif}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{font-size:20px;font-weight:700}small{font-weight:500;color:#475675;font-size:14px}h1{letter-spacing:-1.1px;font-size:clamp(26px,4vw,38px);margin:16px 0 4px}p{margin:6px 0 15px;color:#39486a}button,select{background:white;color:#34405d;border:1px solid #c7d2e3;border-radius:8px;font:inherit;font-weight:550;padding:8px 13px;cursor:pointer}button.sel,#next{background:#3b2ae7;color:white;border-color:#3b2ae7}nav{justify-content:start;margin:22px 0 12px}section{background:white;border:1px solid #cbd6e6;border-radius:14px;padding:clamp(12px,3vw,28px)}h2{margin:0 0 5px;font-size:23px}img{max-width:100%;margin:16px auto 6px;display:block;border-radius:10px}#chart{width:100%;display:block}input{width:100%;accent-color:#3b2ae7}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:10px 8px;border-bottom:1px solid #dfe7f3}th:first-child,td:first-child{text-align:left}a{color:#3021c9}#caption{background:#f3f5fc;padding:14px;border-radius:10px;margin:15px 0}footer{padding:17px 0}select{max-width:100%}button:disabled{opacity:.4}#date{font-variant-numeric:tabular-nums}#proof{margin:18px 0 4px}
+</style>
+<header>TradeMind <small>Inder walkthrough · NSE closing prices · 2013–2025</small></header>
+<h1>Does Half Kelly change the outcome?</h1>
+<p>₹10,00,000 starting capital · TCS and Infosys · 10 matched trades · 3,219 market sessions</p>
+<nav id="nav"></nav><section><h2 id="title"></h2><p id="desc"></p><div id="detail"></div><img id="photo" alt="TradeMind live session capture"><footer class="row"><button id="back">← Back</button><button id="next">Next →</button></footer></section><p id="proof">Historical modelled trades using recorded closing prices. No fees, slippage, dividends or cash interest. The 13-year returns are cumulative. Ten trades are too few to establish that one method will outperform.</p>
+<script>
+const trades=__TRADES__,data=__EQ__,shots=__SHOTS__,$=s=>document.getElementById(s),rs=x=>'₹'+Number(x).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const steps=[
+['1 · Ask Inder','Turn a trading idea into rules','I asked Inder to look for dips during an uptrend. It used the app’s pullback rules. A stock qualifies when its 14-session RSI is under 30 and its close is above the 200-session simple moving average. Here is the actual conversation.'],
+['2 · Backtest','Run the proposed strategy','I replied “Run it”. The app sizes a position after the signal and buys whole shares at the next recorded closing price. It sells 10 sessions later. At most two positions can be open.'],
+['3 · Compare','Same trades, different allocations','The equal-weight rule budgets 50% per position. Half Kelly budgets half of a growth-optimizing weight estimated from the previous 252 daily returns through the signal, with 50% mean shrinkage. In this test Half Kelly finished ₹6,693 higher. Both strategies trailed buying and holding the two stocks.'],
+['4 · Equity','Explore the two equity curves','Drag the date slider to compare daily portfolio values. The long flat stretches show when this selective strategy held cash. Both curves come from the exported test results.'],
+['5 · Trades','See what changed on a single trade','Select any trade to compare the modelled quantities. Prices and dates match across both methods. Each date below links to the corresponding original NSE report.'],
+['6 · Weights','Inspect the sizing decisions','Full target is the optimizer’s weight before fractional sizing. On 13 March 2014, the full target was 78.17%. Half Kelly reduced that to 39.09%, below the 50% equal-weight budget. The realized position also depends on whole-share rounding.']];
+let page=0;
+function show(i){
+ page=i;$('title').textContent=steps[i][1];$('desc').textContent=steps[i][2];$('detail').innerHTML='';$('nav').replaceChildren();steps.forEach(([label],j)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>show(j);b.className=j===i?'sel':'';$('nav').append(b)});
+ $('next').textContent=i===5?'Start again':'Next →';$('back').disabled=!i;
+ const idx=[0,1,2,-1,-1,3][i];$('photo').hidden=idx<0;$('photo').style.display=idx<0?'none':'block';if(idx>=0)$('photo').src=shots[idx];
+ if(i===3){
+ $('detail').innerHTML='<svg id="chart" viewBox="0 0 900 320" role="img" aria-label="Equal weight and Half Kelly daily closing equity"></svg><input id="time" aria-label="Session" type="range" min="0" max="'+(data.length-1)+'" value="'+(data.length-1)+'"><div class="row" id="date"></div>';
+ let values=data.flatMap(r=>r.slice(1)),lo=Math.min(...values),hi=Math.max(...values),X=j=>86+790*j/(data.length-1),Y=v=>280-255*(v-lo)/(hi-lo),s='';
+ for(let j=0;j<=4;j++){let v=lo+(hi-lo)*j/4;s+='<path stroke="#e0e4ef" d="M85 '+Y(v)+'H878"/><text x="0" y="'+(Y(v)+4)+'" fill="#475675">₹'+(v/1e5).toFixed(2)+'L</text>'}
+ for(let j=0;j<=6;j++){let pos=Math.round(j*(data.length-1)/6);s+='<text x="'+X(pos)+'" y="311" text-anchor="middle">'+data[pos][0].slice(0,4)+'</text>'}
+ for(let k of [1,2])s+='<polyline fill="none" stroke="'+(k===1?'#008679':'#3b2ae7')+'" stroke-width="2.5" points="'+data.map((r,j)=>X(j)+','+Y(r[k])).join(' ')+'"/>';
+ $('chart').innerHTML=s+'<path stroke="#455777" stroke-dasharray="4 3" id="cursor"/>';
+ $('time').oninput=()=>{let n=+$('time').value,r=data[n];$('cursor').setAttribute('d','M'+X(n)+' 10V290');$('date').innerHTML='<b>'+r[0]+'</b><b style="color:#008679">Equal weight '+rs(r[1])+'</b><b style="color:#3b2ae7">Half Kelly '+rs(r[2])+'</b>'};$('time').oninput()
+ }
+ if(i===4){
+ $('detail').innerHTML='<select id="trade" aria-label="Choose trade">'+trades.map((t,j)=>'<option value="'+j+'">'+(j+1)+' · '+t.symbol+' · '+t.entry+'</option>').join('')+'</select><div id="summary"></div>';
+ $('trade').value=1;$('trade').onchange=()=>{let t=trades[+$('trade').value],d=t.halfPnl-t.pnl;$('summary').innerHTML='<div id="caption">Signal on '+t.signal+' · Buy at '+rs(t.entryClose)+' on <a href="'+t.entrySource+'">'+t.entry+'</a> · Sell at '+rs(t.exitClose)+' on <a href="'+t.exitSource+'">'+t.exit+'</a></div><div class="scroll"><table><tr><th>Sizing</th><th>Budget</th><th>Shares</th><th>Trade P&amp;L</th></tr><tr><td>Equal weight</td><td>50%</td><td>'+t.shares+'</td><td>'+rs(t.pnl)+'</td></tr><tr><td>Half Kelly</td><td>'+(100*t.weight).toFixed(2)+'%</td><td>'+t.half+'</td><td>'+rs(t.halfPnl)+'</td></tr></table></div><p>Half Kelly’s difference on this trade was '+rs(d)+'. The portfolios compound separately, so even the same budget percentage can lead to a different number of shares.</p>'};$('trade').onchange()
+ }
+}
+$('back').onclick=()=>show(page-1);$('next').onclick=()=>show((page+1)%steps.length);show(0)
+</script></html>

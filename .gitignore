@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+node_modules/
+.env*
+*.gguf
+*.zip
+*.exe
+*.dll
+*.xml
+*.csv
+*.gz
+app/**/*.json
+app/InderAI/
+app/**/filings/
+

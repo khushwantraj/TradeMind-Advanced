@@ -1,0 +1,28 @@
+const fs=require('fs'),assert=require('node:assert/strict');
+const {days,prices}=require('./Portfolio/market.json'),{actions}=require('./data/actions.json'),context=require('./Portfolio/context.json');
+const src=['indicators','engine','signal-kelly','language','conditions','coach','complex','strategy-draft'].map(k=>fs.readFileSync(k+'.js','utf8')).join('\n');
+const tests=new Function('days','prices','actions','studyContext','assert',src+String.raw`
+const money=String,policiesTest={},base={stocks:['TCS','INFY'],capital:1e6,start:'2018-01-01',end:'2025-12-31',limit:5,cap:100,hold:10,stop:0,target:0,fee:0,slip:0,uncertainty:50,policy:'half',estimator:'signal',rules:[rule()],join:'all',exit:[]};
+let blocked=false;
+const ask=t=>complexRequest(t,normalize(t),base);
+console.log(ask(complexExample));assert(pendingSetup?.c.rules.length);
+let c=pendingSetup.c;console.log(c);
+assert.equal(c.fee,11);assert.equal(c.slip,5);assert.equal(c.trailing,5);assert.equal(c.hold,15);
+assert.deepEqual(c.stocks,['TCS','INFY']);
+const r=backtest(c);
+for(const [k,x] of Object.entries(r.results))console.log(k,x.count,x.ret,x.draw,x.final);
+const inputs=prices.TCS.map(([j,p,v])=>[j,+p,v]);
+const replay=source=>evaluateExpression(inputs,expressionRule(source)).flag;
+let events=replay('RSI below 35 then within 10 sessions RSI crosses above 40 and (price above 200 day SMA or volume above 1.5 times its 20 day average)');
+const close=inputs.map(x=>x[1]),rr=rsi(close,14),avg=sma(close,200);
+for(let i=201;i<rr.length;i++)assert.equal(events[i],rr.slice(i-10,i).some(v=>v<35)&&rr[i]>40&&rr[i-1]<=40&&(close[i]>avg[i]||inputs[i][2]>1.5*mean(inputs.slice(i-20,i).map(x=>x[2]))));
+for(const x of Object.values(r.results))for(const t of x.trades)if(x.policy!=='hold')assert.equal(days.indexOf(t.entry),days.indexOf(t.signal)+1);
+const earlier=backtest({...c,end:'2023-12-31'});
+for(const key of ['equal','half','full'])assert.deepEqual(r.results[key].curve.slice(0,earlier.results[key].curve.length-2),earlier.results[key].curve.slice(0,-2));
+for(const text of ['20 EMA crosses above 50 EMA and Nifty 200 TRI above 200 day SMA','price above 50 day SMA for 3 consecutive days','MACD crosses above signal and RSI below 70','price breaks above the previous 20 day high','RSI below 30 then within 5 days RSI above 35 then within 4 days price above 10 SMA'])assert(replay(text).some(Boolean),text);
+assert.throws(()=>parseCondition('RSI below 30 and moon phase above 1'));
+console.log('CONDITIONS PASS');
+return r;`);
+const {results}=tests(days,prices,actions,context,assert);
+const rows=Object.entries(results).filter(([k])=>k!=='hold').flatMap(([sizing,r])=>r.trades.map(t=>({sizing,...t})));
+fs.writeFileSync('Inder walkthrough/Multi-step trades.csv',[Object.keys(rows[0]),...rows.map(Object.values)].map(row=>row.join(',')).join('\n'));
